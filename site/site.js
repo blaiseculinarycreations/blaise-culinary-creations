@@ -160,7 +160,7 @@
     var cat = $('f-cat'), opt = $('f-opt'), optWrap = $('optWrap');
     if (cat && opt && svc) {
       var CAT = { 'romantic-dinner': 'two', 'dinner-party': 'table', 'chefs-table': 'table', 'weekly-delivery': 'week', 'batch-cooking': 'week', 'weekly-prep-consult': 'week' };
-      var SHORT = { 'dinner-party': 'Dinner party', 'chefs-table': 'Chef\'s Table', 'weekly-delivery': 'Weekly meals', 'batch-cooking': 'Freezer batch', 'weekly-prep-consult': 'Free planning call', 'cooking-lessons': 'Cooking lesson', 'menu-planning': 'Menu planning', 'fitness-consult': 'Free fitness meal call', 'special-diet-consult': 'Free special diet call' };
+      var SHORT = { 'dinner-party': 'Dinner party', 'chefs-table': 'Tasting menu', 'weekly-delivery': 'Weekly meals', 'batch-cooking': 'Freezer batch', 'weekly-prep-consult': 'Free planning call', 'cooking-lessons': 'Cooking lesson', 'menu-planning': 'Menu planning', 'fitness-consult': 'Free fitness meal call', 'special-diet-consult': 'Free special diet call' };
       var catOf = function (o) { return CAT[o.getAttribute('data-s')] || 'more'; };
       var labelOf = function (o) {
         var sid = o.getAttribute('data-s'), t = o.textContent, i = t.indexOf(': '), rest = (i > -1 ? t.slice(i + 2) : t).replace(/ \([^)]*guests[^)]*\)$/, '');
@@ -291,5 +291,3 @@
     }).catch(function () {});
   }
 })();
-// Services: open the Dinner party tab when the page is reached at #dinner-party.
-(function () { try { if (location.hash === '#dinner-party') { var r = document.getElementById('tbl-dp'); if (r) r.checked = true; } } catch (e) {} })();
