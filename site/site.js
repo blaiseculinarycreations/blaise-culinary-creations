@@ -42,7 +42,7 @@
   if (form) {
     var msg = $('msg'), sms = $('smsLink'), mail = $('mailLink'), status = $('status'), sendBtn = $('sendBtn'), svc = $('f-service');
     var g = function (id) { var el = $(id); return el ? el.value.trim() : ''; };
-    var svcLabel = function () { var o = svc.selectedOptions && svc.selectedOptions[0]; return o ? o.textContent : g('f-service'); };
+    var svcLabel = function () { if ($('f-opt') && !$('f-opt').value) return 'a service (still choosing)'; var o = svc.selectedOptions && svc.selectedOptions[0]; return o ? o.textContent : g('f-service'); };
     var fmtDate = function (v) { if (!v) return ''; var d = new Date(v + 'T12:00:00'); return isNaN(d) ? v : d.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }); };
     // chef fee estimate from the selected tier: base covers data-incl guests, + data-extra each up to data-cap; extra hands from data-helpfrom
     var estimate = function () {
@@ -86,8 +86,8 @@
     var pick = function (sid, scroll) {
       if (!svc || !sid) return;
       var o = svc.querySelector('option[data-s="' + sid + '"]');
-      if (o) { svc.value = o.value; if (typeof fillGuests === 'function') fillGuests(); refresh(); if (typeof adultToggle === 'function') adultToggle(); if (typeof checkDate === 'function') checkDate(); }
-      if (scroll) { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { svc.focus({ preventScroll: true }); }, 400); }
+      if (o) { svc.value = o.value; svc.dispatchEvent(new Event('svc-sync')); if (typeof fillGuests === 'function') fillGuests(); refresh(); if (typeof adultToggle === 'function') adultToggle(); if (typeof checkDate === 'function') checkDate(); }
+      if (scroll) { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); setTimeout(function () { ($('f-cat') || svc).focus({ preventScroll: true }); }, 400); }
     };
     var callToggle = function () {
       var c = form.querySelector('input[name=call]:checked'); var want = c && c.id !== 'c-no';
@@ -156,6 +156,31 @@
     }
     form.addEventListener('input', refresh);
     form.addEventListener('change', refresh);
+    // Two-step service picker: a main service, then its options. The hidden #f-service stays the source of truth.
+    var cat = $('f-cat'), opt = $('f-opt'), optWrap = $('optWrap');
+    if (cat && opt && svc) {
+      var CAT = { 'romantic-dinner': 'two', 'dinner-party': 'table', 'chefs-table': 'table', 'weekly-delivery': 'week', 'batch-cooking': 'week', 'weekly-prep-consult': 'week' };
+      var SHORT = { 'dinner-party': 'Dinner party', 'chefs-table': 'Chef\'s Table', 'weekly-delivery': 'Weekly meals', 'batch-cooking': 'Freezer batch', 'weekly-prep-consult': 'Free planning call', 'cooking-lessons': 'Cooking lesson', 'menu-planning': 'Menu planning', 'fitness-consult': 'Free fitness meal call', 'special-diet-consult': 'Free special diet call' };
+      var catOf = function (o) { return CAT[o.getAttribute('data-s')] || 'more'; };
+      var labelOf = function (o) {
+        var sid = o.getAttribute('data-s'), t = o.textContent, i = t.indexOf(': '), rest = (i > -1 ? t.slice(i + 2) : t).replace(/ \([^)]*guests[^)]*\)$/, '');
+        if (!sid) return t;
+        return sid === 'romantic-dinner' ? rest : SHORT[sid] + ': ' + rest;
+      };
+      var fillOpts = function (c) {
+        opt.innerHTML = '';
+        var first = document.createElement('option'); first.value = ''; first.textContent = 'Choose an option'; opt.appendChild(first);
+        Array.prototype.forEach.call(svc.options, function (o) {
+          if (catOf(o) !== c) return;
+          var e = document.createElement('option'); e.value = String(o.index); e.textContent = labelOf(o); opt.appendChild(e);
+        });
+        optWrap.hidden = !c;
+      };
+      var apply = function () { if (opt.value === '') return; svc.selectedIndex = +opt.value; svc.dispatchEvent(new Event('change', { bubbles: true })); };
+      cat.addEventListener('change', function () { fillOpts(cat.value); if (opt.options.length === 2) { opt.selectedIndex = 1; apply(); } });
+      opt.addEventListener('change', apply);
+      svc.addEventListener('svc-sync', function () { var o = svc.selectedOptions[0]; if (!o) return; cat.value = catOf(o); fillOpts(cat.value); opt.value = String(o.index); });
+    }
     try { pick(new URLSearchParams(location.search).get('s'), false); } catch (e) {}
     // Some phone browsers (inside Instagram, Gmail and similar apps) block text and email links.
     // Copy the message on tap too, so the visitor can always paste it.
@@ -175,6 +200,7 @@
       e.preventDefault();
       if (!g('f-name')) { status.textContent = 'Please add your name.'; $('f-name').focus(); return; }
       if (!g('f-phone') && !g('f-email')) { status.textContent = 'Please add a phone number or email so I can reply.'; $('f-phone').focus(); return; }
+      if ($('f-opt') && !$('f-opt').value) { status.textContent = 'Please choose a service and an option.'; ($('f-cat').value ? $('f-opt') : $('f-cat')).focus(); return; }
       var free = /\| Free$/.test(g('f-service'));
       if (!free && $('f-deposit') && !$('f-deposit').checked) { status.textContent = 'Please confirm you understand the 50% non-refundable deposit.'; $('f-deposit').focus(); return; }
       if (!checkDate()) { status.textContent = dateMsg.textContent; dateEl.focus(); return; }
@@ -183,7 +209,7 @@
       sendBtn.disabled = true; status.textContent = 'Sending…';
       post(form).then(function () {
         status.textContent = 'Thank you! Your request was sent. I\'ll be in touch within a day.';
-        form.reset(); fillGuests(); callToggle(); adultToggle(); checkDate(); refresh();
+        form.reset(); if ($('optWrap')) $('optWrap').hidden = true; fillGuests(); callToggle(); adultToggle(); checkDate(); refresh();
       }).catch(function () {
         copy(build(), msg, 'That didn\'t go through, so I copied your message. Text it to (631) 710-1226 or email blaiseculinarycreations@gmail.com.', status);
       }).then(function () { sendBtn.disabled = false; });

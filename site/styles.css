@@ -311,3 +311,10 @@ input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
 input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(.8); }
 select { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23b8b9bd' stroke-width='1.5'/></svg>"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 34px; }
 html, body { overflow-x: clip; }
+/* Services: three main offers + compact extras */
+.price-card { position: relative; }
+.anchor { position: absolute; top: -90px; left: 0; width: 0; height: 0; visibility: hidden; }
+.allin { margin: 16px 0 0; font-size: .95rem; color: var(--silver); }
+.also-card { grid-column: 1 / -1; }
+.also-card .tiers li { grid-template-columns: minmax(0, auto) minmax(12px, 1fr) auto; }
+.also-card .tiers a { color: var(--silver-hi); }
