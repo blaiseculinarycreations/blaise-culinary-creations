@@ -291,3 +291,5 @@
     }).catch(function () {});
   }
 })();
+// Services: open the Dinner party tab when the page is reached at #dinner-party.
+(function () { try { if (location.hash === '#dinner-party') { var r = document.getElementById('tbl-dp'); if (r) r.checked = true; } } catch (e) {} })();

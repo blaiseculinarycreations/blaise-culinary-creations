@@ -318,3 +318,8 @@ html, body { overflow-x: clip; }
 .also-card { grid-column: 1 / -1; }
 .also-card .tiers li { grid-template-columns: minmax(0, auto) minmax(12px, 1fr) auto; }
 .also-card .tiers a { color: var(--silver-hi); }
+/* Dinner Party / Chef's Table toggle (shows both where :has isn't supported) */
+.seg-pick label { padding: 8px 12px; }
+.tbl-pane { display: grid; gap: 12px; }
+.price-card:has(.seg-pick) .tbl-pane { display: none; }
+.price-card:has(#tbl-ct:checked) .tbl-ct, .price-card:has(#tbl-dp:checked) .tbl-dp { display: grid; }
