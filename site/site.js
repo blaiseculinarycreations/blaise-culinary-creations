@@ -69,6 +69,7 @@
       if (g('f-guests')) lines.push('Guests: ' + g('f-guests'));
       if (g('f-pairing') && !$('pairWrap').hidden) lines.push('Wine pairing: ' + g('f-pairing'));
       if (g('f-city')) lines.push('City or ZIP: ' + g('f-city'));
+      if (g('f-travel')) lines.push('Travel fee: $' + g('f-travel') + ' (about ' + g('f-miles') + ' miles from Dacula)');
       var pt = +g('f-pretaste') || 0;
       if (pt) lines.push('Pre-tastings: ' + pt + ' (+$' + (pt * 50) + ')');
       var call = form.querySelector('input[name=call]:checked');
@@ -156,6 +157,26 @@
     }
     form.addEventListener('input', refresh);
     form.addEventListener('change', refresh);
+    // Travel fee: a flat $50 past 30 driving miles from Dacula, estimated from the ZIP code (straight line + 25%).
+    var cityEl = $('f-city'), travelMsg = $('travelMsg'), feeEl = $('f-travel'), milesEl = $('f-miles'), MILES = null;
+    var TRAVEL_FEE = 50, FREE_MILES = 30;
+    var travelCheck = function () {
+      if (!cityEl || !travelMsg) return;
+      var v = cityEl.value.trim(), m = v.match(/\b(\d{5})\b/);
+      feeEl.value = ''; milesEl.value = '';
+      if (!v) { travelMsg.textContent = ''; return; }
+      if (!m) { travelMsg.textContent = 'Add your ZIP code to check for a travel fee.'; return; }
+      if (!MILES) { travelMsg.textContent = 'Checking distance…'; return; }
+      var mi = MILES[m[1]];
+      if (mi == null) { travelMsg.textContent = 'That ZIP is outside my usual area. I’ll confirm travel with you.'; return; }
+      milesEl.value = String(mi);
+      if (mi > FREE_MILES) { feeEl.value = String(TRAVEL_FEE); travelMsg.textContent = 'About ' + mi + ' miles from Dacula: a flat $' + TRAVEL_FEE + ' travel fee applies.'; }
+      else travelMsg.textContent = 'About ' + mi + ' miles from Dacula: no travel fee.';
+    };
+    if (cityEl) {
+      cityEl.addEventListener('input', function () { travelCheck(); refresh(); });
+      fetch('/travel-miles.json').then(function (r) { return r.json(); }).then(function (j) { MILES = j; travelCheck(); refresh(); }).catch(function () { MILES = {}; });
+    }
     // Two-step service picker: a main service, then its options. The hidden #f-service stays the source of truth.
     var cat = $('f-cat'), opt = $('f-opt'), optWrap = $('optWrap');
     if (cat && opt && svc) {
@@ -209,7 +230,7 @@
       sendBtn.disabled = true; status.textContent = 'Sending…';
       post(form).then(function () {
         status.textContent = 'Thank you! Your request was sent. I\'ll be in touch within a day.';
-        form.reset(); if ($('optWrap')) $('optWrap').hidden = true; fillGuests(); callToggle(); adultToggle(); checkDate(); refresh();
+        form.reset(); if ($('optWrap')) $('optWrap').hidden = true; if (travelMsg) travelMsg.textContent = ''; fillGuests(); callToggle(); adultToggle(); checkDate(); refresh();
       }).catch(function () {
         copy(build(), msg, 'That didn\'t go through, so I copied your message. Text it to (631) 710-1226 or email blaiseculinarycreations@gmail.com.', status);
       }).then(function () { sendBtn.disabled = false; });
