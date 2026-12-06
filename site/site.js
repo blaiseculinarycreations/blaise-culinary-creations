@@ -68,7 +68,7 @@
       if (g('f-date')) lines.push('Date: ' + fmtDate(g('f-date')));
       if (g('f-guests')) lines.push('Guests: ' + g('f-guests'));
       if (g('f-pairing') && !$('pairWrap').hidden) lines.push('Wine pairing: ' + g('f-pairing'));
-      if (g('f-city')) lines.push('City: ' + g('f-city'));
+      if (g('f-city')) lines.push('City or ZIP: ' + g('f-city'));
       var pt = +g('f-pretaste') || 0;
       if (pt) lines.push('Pre-tastings: ' + pt + ' (+$' + (pt * 50) + ')');
       var call = form.querySelector('input[name=call]:checked');
