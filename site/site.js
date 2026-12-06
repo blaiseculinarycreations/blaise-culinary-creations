@@ -157,9 +157,9 @@
     }
     form.addEventListener('input', refresh);
     form.addEventListener('change', refresh);
-    // Travel fee: a flat $50 past 30 driving miles from Dacula, estimated from the ZIP code (straight line + 25%).
+    // Travel fee: a flat $50 past 40 driving miles from Dacula, estimated from the ZIP code (straight line + 25%).
     var cityEl = $('f-city'), travelMsg = $('travelMsg'), feeEl = $('f-travel'), milesEl = $('f-miles'), MILES = null;
-    var TRAVEL_FEE = 50, FREE_MILES = 30;
+    var TRAVEL_FEE = 50, FREE_MILES = 40;
     var travelCheck = function () {
       if (!cityEl || !travelMsg) return;
       var v = cityEl.value.trim(), m = v.match(/\b(\d{5})\b/);
